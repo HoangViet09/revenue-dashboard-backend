@@ -129,3 +129,5 @@ echo "  curl http://localhost:3001/api/health"
 echo
 print_info "MongoDB connection:"
 grep "MONGODB_URI" .env
+
+
