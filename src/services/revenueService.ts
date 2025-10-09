@@ -319,47 +319,6 @@ export class RevenueService {
   }
 
   /**
-   * Bulk upsert revenue data (admin only)
-   */
-  static async bulkUpsertRevenueData(records: any[]) {
-    try {
-      const results = [];
-
-      for (const record of records) {
-        const { date, ...revenueData } = record;
-        const targetDate = DateUtils.parseDate(date);
-
-        const result = await this.upsertRevenueData(targetDate, revenueData);
-        results.push(result);
-      }
-
-      return results;
-    } catch (error) {
-      throw new AppError("Failed to bulk upsert revenue data", 500);
-    }
-  }
-
-  /**
-   * Bulk delete revenue data (admin only)
-   */
-  static async bulkDeleteRevenueData(dates: string[]) {
-    try {
-      const parsedDates = dates.map((date) => DateUtils.parseDate(date));
-
-      const result = await RevenueData.deleteMany({
-        date: { $in: parsedDates },
-      });
-
-      return {
-        deletedCount: result.deletedCount,
-        dates: parsedDates,
-      };
-    } catch (error) {
-      throw new AppError("Failed to bulk delete revenue data", 500);
-    }
-  }
-
-  /**
    * Get revenue analytics (admin only)
    */
   static async getRevenueAnalytics(startDate: Date, endDate: Date) {

@@ -236,62 +236,6 @@ router.get(
 );
 
 /**
- * @route   POST /api/admin/revenue/bulk
- * @desc    Create or update multiple revenue records
- * @access  Private (Admin only)
- */
-router.post(
-  "/revenue/bulk",
-  asyncHandler(async (req: Request, res: Response<ApiResponse>) => {
-    const { records } = req.body;
-
-    if (!Array.isArray(records)) {
-      return res.status(400).json({
-        success: false,
-        error: "Bad Request",
-        message: "Records must be an array",
-      });
-    }
-
-    const results = await RevenueService.bulkUpsertRevenueData(records);
-
-    return res.status(201).json({
-      success: true,
-      data: results,
-      message: `${results.length} revenue records processed successfully`,
-    });
-  })
-);
-
-/**
- * @route   DELETE /api/admin/revenue/bulk
- * @desc    Delete multiple revenue records
- * @access  Private (Admin only)
- */
-router.delete(
-  "/revenue/bulk",
-  asyncHandler(async (req: Request, res: Response<ApiResponse>) => {
-    const { dates } = req.body;
-
-    if (!Array.isArray(dates)) {
-      return res.status(400).json({
-        success: false,
-        error: "Bad Request",
-        message: "Dates must be an array",
-      });
-    }
-
-    const results = await RevenueService.bulkDeleteRevenueData(dates);
-
-    return res.json({
-      success: true,
-      data: results,
-      message: `${results.deletedCount} revenue records deleted successfully`,
-    });
-  })
-);
-
-/**
  * @route   GET /api/admin/revenue/:date
  * @desc    Get revenue record by date
  * @access  Private (Admin only)
@@ -495,34 +439,6 @@ router.get(
       success: true,
       data,
       message: "Events retrieved successfully",
-    });
-  })
-);
-
-/**
- * @route   POST /api/admin/events/bulk
- * @desc    Create multiple events
- * @access  Private (Admin only)
- */
-router.post(
-  "/events/bulk",
-  asyncHandler(async (req: Request, res: Response<ApiResponse>) => {
-    const { events } = req.body;
-
-    if (!Array.isArray(events)) {
-      return res.status(400).json({
-        success: false,
-        error: "Bad Request",
-        message: "Events must be an array",
-      });
-    }
-
-    const results = await EventService.bulkCreateEvents(events);
-
-    return res.status(201).json({
-      success: true,
-      data: results,
-      message: `${results.length} events created successfully`,
     });
   })
 );

@@ -287,24 +287,6 @@ export class EventService {
   }
 
   /**
-   * Bulk create events (admin only)
-   */
-  static async bulkCreateEvents(events: any[]) {
-    try {
-      const results = [];
-
-      for (const eventData of events) {
-        const event = await this.createEvent(eventData);
-        results.push(event);
-      }
-
-      return results;
-    } catch (error) {
-      throw new AppError("Failed to bulk create events", 500);
-    }
-  }
-
-  /**
    * Get event analytics (admin only)
    */
   static async getEventAnalytics(startDate: Date, endDate: Date) {
