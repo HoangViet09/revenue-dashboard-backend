@@ -241,10 +241,14 @@ export class EventService {
             _id: { $month: "$date" },
             count: { $sum: 1 },
             positiveCount: {
-              $sum: { $cond: [{ $eq: ["$type", "positive"] }, 1, 0] },
+              $sum: {
+                $cond: [{ $eq: ["$type", "positive"] }, 1, 0],
+              },
             },
             negativeCount: {
-              $sum: { $cond: [{ $eq: ["$type", "negative"] }, 1, 0] },
+              $sum: {
+                $cond: [{ $eq: ["$type", "negative"] }, 1, 0],
+              },
             },
             averageImpact: { $avg: "$impact" },
           },
@@ -281,8 +285,70 @@ export class EventService {
       throw new AppError("Failed to fetch events by month", 500);
     }
   }
+
+  /**
+   * Bulk create events (admin only)
+   */
+  static async bulkCreateEvents(events: any[]) {
+    try {
+      const results = [];
+
+      for (const eventData of events) {
+        const event = await this.createEvent(eventData);
+        results.push(event);
+      }
+
+      return results;
+    } catch (error) {
+      throw new AppError("Failed to bulk create events", 500);
+    }
+  }
+
+  /**
+   * Get event analytics (admin only)
+   */
+  static async getEventAnalytics(startDate: Date, endDate: Date) {
+    try {
+      const [events, statistics] = await Promise.all([
+        Event.findByDateRange(startDate, endDate),
+        this.getEventStatistics(startDate, endDate),
+      ]);
+
+      // Calculate additional analytics
+      const impactDistribution = {
+        high: events.filter((e) => Math.abs(e.impact) >= 50).length,
+        medium: events.filter(
+          (e) => Math.abs(e.impact) >= 20 && Math.abs(e.impact) < 50
+        ).length,
+        low: events.filter((e) => Math.abs(e.impact) < 20).length,
+      };
+
+      const dailyEventCount = events.reduce((acc, event) => {
+        const dateKey = DateUtils.formatDateISO(event.date);
+        acc[dateKey] = (acc[dateKey] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+
+      const mostActiveDay = Object.entries(dailyEventCount).reduce(
+        (max, [date, count]) => (count > max.count ? { date, count } : max),
+        { date: "", count: 0 }
+      );
+
+      return {
+        summary: statistics,
+        impactDistribution,
+        dailyEventCount,
+        mostActiveDay,
+        period: {
+          startDate: DateUtils.formatDateISO(startDate),
+          endDate: DateUtils.formatDateISO(endDate),
+          days: Math.ceil(
+            (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)
+          ),
+        },
+      };
+    } catch (error) {
+      throw new AppError("Failed to get event analytics", 500);
+    }
+  }
 }
-
-
-
-
